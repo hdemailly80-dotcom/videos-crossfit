@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>CROSSFIT — Vidéos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap');
+
+  :root {
+    --bg:        #0d0d0d;
+    --surface:   #171717;
+    --card:      #1f1f1f;
+    --border:    #2a2a2a;
+    --text:      #f0f0f0;
+    --muted:     #888;
+
+    --explosivite: #f5a623;
+    --force:       #e84040;
+    --cardio:      #1db954;
+    --resistance:  #4a90d9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+    color: var(--text);
+    line-height: 1;
+  }
+  header h1 span {
+    color: var(--explosivite);
+  }
+  .header-back {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    gap: 6px;
+    align-items: center;
+  }
+  .header-back::before { content: '←'; margin-right: 6px; }
+  .header-back.visible { display: flex; }
+
+  /* ── FAMILLE TABS ── */
+  .famille-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--surface);
+  }
+  .famille-tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--card);
+    color: var(--muted);
+  }
+  .tab[data-famille="explosivite"] { border-color: var(--explosivite); }
+  .tab[data-famille="force"]       { border-color: var(--force); }
+  .tab[data-famille="cardio"]      { border-color: var(--cardio); }
+  .tab[data-famille="resistance"]  { border-color: var(--resistance); }
+
+  .tab.active[data-famille="explosivite"] { background: var(--explosivite); color: #000; }
+  .tab.active[data-famille="force"]       { background: var(--force);       color: #fff; }
+  .tab.active[data-famille="cardio"]      { background: var(--cardio);      color: #000; }
+  .tab.active[data-famille="resistance"]  { background: var(--resistance);  color: #fff; }
+
+  /* ── SCREEN EXERCICES ── */
+  #screen-exercices { display: block; }
+  #screen-niveaux   { display: none; }
+  #screen-video     { display: none; }
+
+  /* ── GRILLE EXERCICES ── */
+  .exercices-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .exo-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.15s, border-color 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .exo-card:active { transform: scale(0.96); }
+
+  .exo-card[data-famille="explosivite"] { border-color: color-mix(in srgb, var(--explosivite) 40%, transparent); }
+  .exo-card[data-famille="force"]       { border-color: color-mix(in srgb, var(--force) 40%, transparent); }
+  .exo-card[data-famille="cardio"]      { border-color: color-mix(in srgb, var(--cardio) 40%, transparent); }
+  .exo-card[data-famille="resistance"]  { border-color: color-mix(in srgb, var(--resistance) 40%, transparent); }
+
+  .exo-card:active,
+  .exo-card:hover { filter: brightness(1.2); }
+
+  .exo-picto {
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .exo-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .exo-badge {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 50px;
+    font-weight: 500;
+  }
+  [data-famille="explosivite"] .exo-badge { background: color-mix(in srgb, var(--explosivite) 20%, transparent); color: var(--explosivite); }
+  [data-famille="force"]       .exo-badge { background: color-mix(in srgb, var(--force) 20%, transparent);       color: var(--force); }
+  [data-famille="cardio"]      .exo-badge { background: color-mix(in srgb, var(--cardio) 20%, transparent);      color: var(--cardio); }
+  [data-famille="resistance"]  .exo-badge { background: color-mix(in srgb, var(--resistance) 20%, transparent);  color: var(--resistance); }
+
+  /* ── SCREEN NIVEAUX ── */
+  .niveaux-header {
+    padding: 20px 20px 0;
+  }
+  .niveaux-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .niveaux-header p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .niveaux-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .niveau-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 16px;
+    cursor: pointer;
+    transition: transform 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .niveau-card:active { transform: scale(0.96); }
+  .niveau-card:hover  { filter: brightness(1.15); }
+
+  .niveau-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    line-height: 1;
+    opacity: 0.25;
+  }
+  .niveau-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .niveau-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .niveau-pill {
+    align-self: flex-start;
+    font-size: 0.65rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 50px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .niveau-pill::before { content: '▶'; font-size: 0.55rem; }
+
+  /* ── SCREEN VIDEO ── */
+  .video-wrapper {
+    padding: 20px;
+  }
+  .video-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  .video-subtitle {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .video-frame-container {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%; /* 16:9 */
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+  }
+  .video-frame-container iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: none;
+  }
+  .video-tips {
+    margin-top: 20px;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px;
+    border-left: 3px solid var(--muted);
+  }
+  .video-tips h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .video-tips ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .video-tips li {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    padding-left: 14px;
+    position: relative;
+  }
+  .video-tips li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 20px 20px 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+  .section-title:first-of-type { border-top: none; margin-top: 0; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CROSS<span>FIT</span> — DÉMOS</h1>
+  <button class="header-back" id="btn-back" onclick="goBack()">Retour</button>
+</header>
+
+<div class="famille-tabs">
+  <button class="tab active" data-famille="explosivite" onclick="setFamille('explosivite', this)">⚡ Explosivité</button>
+  <button class="tab" data-famille="force"       onclick="setFamille('force', this)">💪 Force</button>
+  <button class="tab" data-famille="cardio"      onclick="setFamille('cardio', this)">❤️ Cardio</button>
+  <button class="tab" data-famille="resistance"  onclick="setFamille('resistance', this)">🧱 Résistance</button>
+</div>
+
+<!-- SCREEN 1 : grille des exercices -->
+<div id="screen-exercices">
+  <div class="exercices-grid" id="exo-grid"></div>
+</div>
+
+<!-- SCREEN 2 : choix du niveau -->
+<div id="screen-niveaux">
+  <div class="niveaux-header">
+    <h2 id="niveaux-title">EXERCICE</h2>
+    <p id="niveaux-famille">Famille</p>
+  </div>
+  <div class="niveaux-grid" id="niveaux-grid"></div>
+</div>
+
+<!-- SCREEN 3 : vidéo -->
+<div id="screen-video">
+  <div class="video-wrapper">
+    <div class="video-title" id="video-title"></div>
+    <div class="video-subtitle" id="video-subtitle"></div>
+    <div class="video-frame-container">
+      <iframe id="video-iframe" src="" allowfullscreen allow="autoplay"></iframe>
+    </div>
+    <div class="video-tips" id="video-tips" style="display:none">
+      <h4>👁 Critères du juge</h4>
+      <ul id="video-tips-list"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// BASE DE DONNÉES
+// Pour chaque exercice, remplace les IDs Drive fictifs par les vrais.
+// Format : "DRIVE_ID_ICI" → l'ID extrait de l'URL Google Drive
+// Conseils = points clés affichés sous la vidéo
+// ─────────────────────────────────────────────
+const DATA = {
+  explosivite: {
+    label: "Explosivité", color: "#f5a623",
+    exercices: [
+      {
+        id: "fente-avant", nom: "Fente avant", picto: "🦵",
+        juge: "Angle droit (90°) pour le genou plié, le crossfiteur garde l'équilibre (pas de pose de main)",
+        niveaux: [
+          { label: "Commun", desc: "Fente avec pose du genou au sol", driveId: "1QvrqmDpKSYJzINNtS4d397UmBR1oQ6S8" },
+          { label: "Rare", desc: "Fente sans pose du genou au sol", driveId: "16NOfRLOwXHMgAOuMaCMBEkgOYvkmkYd6" },
+          { label: "Épique", desc: "Fente sautée en alternant jambe droite et gauche", driveId: "1nZdV724Hnfix7mOuzBeC6i5DZtPvN32r" },
+          { label: "Légendaire", desc: "Fente avec un pied surélevé", driveId: "19wFcrR_afx-4_-FO4MdCZBMIeuB83SFi" },
+        ]
+      },
+      {
+        id: "squat", nom: "Squat", picto: "🏋️",
+        juge: "Dos droit, descente maîtrisée (pas de pose de mains au sol), pas de bras ou mains sur les cuisses, les talons restent au sol.",
+        niveaux: [
+          { label: "Commun", desc: "1/2 squat", driveId: "1NdaReTlCU8llwMk_49sOELjbldge8dCq" },
+          { label: "Rare", desc: "Squat avec box ou caisse", driveId: "1FxrxrS_obG8OV826jS82Ugm_MZ5g7C-H" },
+          { label: "Épique", desc: "Squat sans box (descente complète)", driveId: "1mSdw_OK1kA9eymSArRMmvGbo4AUjTVVZ" },
+          { label: "Légendaire", desc: "Squat + saut", driveId: "1oNsU7_uXVATUULxgHnW9-qJPKZKx_kSq" },
+        ]
+      },
+      {
+        id: "box-jump", nom: "Box Jump", picto: "📦",
+        juge: "Atterrir sur la box en restant équilibré (pas de chute), pieds entièrement sur la box",
+        niveaux: [
+          { label: "Commun", desc: "Saut latéral", driveId: "1mzLSKwbLb2W3U15terVnVNShoRXaZ73w" },
+          { label: "Rare", desc: "Saut sur place, impulsion 2 pieds, lever les genoux le + haut possible", driveId: "1qLhMlYsYZ1t4CqVh2PBRQMq34S8YZEg9" },
+          { label: "Épique", desc: "Saut sur box", driveId: "1VqbHyOMBpF7RUfXPK03w7cyLhx30EybZ" },
+          { label: "Légendaire", desc: "Saut appel et réception 1 pied", driveId: "1HqHj9a0PuZl44Ikl3U9-sd9XxcDHeEJT" },
+        ]
+      },
+    ]
+  },
+  force: {
+    label: "Force", color: "#e84040",
+    exercices: [
+      {
+        id: "pompes", nom: "Pompes", picto: "💪",
+        juge: "Descente maîtrisée, retour bras tendus, rester aligné (pieds - bassin - épaules) pendant toute la pompe.",
+        niveaux: [
+          { label: "Commun", desc: "Pompes en prenant appui sur un DIMA", driveId: "1gbTp1rXeStoklUFGzSG9wU9NUPKy10i-" },
+          { label: "Rare", desc: "Pompes sur les genoux", driveId: "1jUHZV8qeVTnMH1xNPxOWQOvM0iGVZtWC" },
+          { label: "Épique", desc: "Pompes classiques", driveId: "17gQxZdRrqnPNp2michou_stmbKUwdLI6" },
+          { label: "Légendaire", desc: "Pompes surélevées", driveId: "10xW5tFfkB9kaL231gFHcSa8v0XtyDJar" },
+        ]
+      },
+      {
+        id: "dips", nom: "Dips", picto: "🤸",
+        juge: "Descente maîtrisée (bras à angle droit 90°), retour bras tendus",
+        niveaux: [
+          { label: "Commun", desc: "Jambes fléchies", driveId: "1sEBC3jodRWeoP_4WSJOR5OZNmWgb1qLf" },
+          { label: "Rare", desc: "Jambes semi-fléchies", driveId: "1tBXU7R3UMwR1hkaeKBqn9-VGkZ3tzoYc" },
+          { label: "Épique", desc: "Jambes tendues", driveId: "1bcPZPAqd8N59ei-Bqih6-UiScV5va7YN" },
+          { label: "Légendaire", desc: "Pieds surélevés", driveId: "1_J7P736CHkhtMNb72zT4fWerikq9cj_q" },
+        ]
+      },
+      {
+        id: "med-ball-sto", nom: "Med Ball STO", picto: "🏀",
+        juge: "Bras tendus au-dessus de la tête, descente maîtrisée (pas en dessous du ventre), dos droit",
+        niveaux: [
+          { label: "Commun", desc: "Soulever la médecine ball en partant des épaules jusqu'au-dessus de la tête — 2 kg", driveId: "1PYG8AYiprpXgOXHvnyvhLHLgMUnh6fvJ" },
+          { label: "Rare", desc: "Même exercice — 4 kg", driveId: "1PYG8AYiprpXgOXHvnyvhLHLgMUnh6fvJ" },
+          { label: "Épique", desc: "Lancer + rattraper", driveId: "1LjcSAe1guLnBwjZTV2ASTE0WJ7rptoUF" },
+          { label: "Légendaire", desc: "Squat avec MB + lancer et rattraper", driveId: "1KxiHzvCKB7L1heTjYR0d-WO0j9tR7_jW" },
+        ]
+      },
+    ]
+  },
+  cardio: {
+    label: "Cardio", color: "#1db954",
+    exercices: [
+      {
+        id: "burpee", nom: "Burpee", picto: "🔥",
+        juge: "Dos droit, alignement pendant le saut.",
+        niveaux: [
+          { label: "Commun", desc: "Debout → s'accroupir → tendre jambe droite puis gauche → les regrouper → sauter et taper dans les mains au-dessus de la tête", driveId: "1T05LGMNHY7Kcku_L-qSRqV1Y71poRn91" },
+          { label: "Rare", desc: "Idem N1, mais les 2 jambes partent en même temps", driveId: "13inEiDdHFd3DRHss0y2TQqXj5O2v9rcP" },
+          { label: "Épique", desc: "Idem N2, mais le ventre touche aussi le sol", driveId: "1RRRcv9Lfux4dVDi-sQXzc4w_xOEesUZU" },
+          { label: "Légendaire", desc: "Idem N2 + pompe", driveId: "1CAwtl2e2KNDBkG-jQ3cw9Dqir4cvxS1d" },
+        ]
+      },
+      {
+        id: "jumping-jack", nom: "Jumping Jack", picto: "⭐",
+        juge: "Dos droit, rester équilibré, bonne position des bras",
+        niveaux: [
+          { label: "Commun", desc: "Jumping jack bras aux épaules", driveId: "1wb5B7-k6I9RNYZtcBdXdgwexiV_Jzz6i" },
+          { label: "Rare", desc: "Jumping jack bras au-dessus de la tête", driveId: "1duT1D0nTUpHNA8CcWzCPu6_reEJrOi0G" },
+          { label: "Épique", desc: "Enchaîner step jack à droite puis à gauche, puis 2 jambes", driveId: "1rOJguzUtWg79_Z2i6qplTlOzl8I3K3Xi" },
+          { label: "Légendaire", desc: "Jumping Jack en partant de la position accroupie", driveId: "1V4cvQT_PxHi1U6tOriTLd6zk6xCXJJ16" },
+        ]
+      },
+      {
+        id: "corde-a-sauter", nom: "Corde à sauter", picto: "🪢",
+        juge: "La corde ne s'arrête pas.",
+        niveaux: [
+          { label: "Commun", desc: "Corde à sauter type course", driveId: "14e4tgkgLt-uYCsww5G7NOuBFiWU62Luz" },
+          { label: "Rare", desc: "Corde à sauter avec sursaut", driveId: "1pDnB3voDob8LJ9aAdb4pPgu8R041U3ql" },
+          { label: "Épique", desc: "Corde à sauter classique", driveId: "1sv9YWQi0Vq4VAXS0rbOdJopZGq6-xh6y" },
+          { label: "Légendaire", desc: "Corde à sauter pieds joints — croiser / décroiser", driveId: "1bOfEKCBpcyjDV7H1nJ13SNFPKLHs73WF" },
+        ]
+      },
+      {
+        id: "mountain-climber", nom: "Mountain Climber", picto: "🏔️",
+        juge: "Montée de genoux pour venir toucher le coude.",
+        niveaux: [
+          { label: "Commun", desc: "Montée de genoux avec une caisse", driveId: "1vhdWRFmrZxKanbCdUWIzkNsm8nf2WVTm" },
+          { label: "Rare", desc: "Montée de genoux avec pose au sol", driveId: "1QJCBPOIWBRIuEBx8KJMsmcZvQkxasVi5" },
+          { label: "Épique", desc: "Montée de genoux croisés", driveId: "1tDOnDLtmr9L0hyKUPCQ_-KwpUAhMXlbH" },
+          { label: "Légendaire", desc: "Montée de genoux, départ pieds en hauteur", driveId: "1uBAZMoX2KoAG-fNfMRc65ZyjuY3jd9IK" },
+        ]
+      },
+    ]
+  },
+  resistance: {
+    label: "Résistance", color: "#4a90d9",
+    exercices: [
+      {
+        id: "abdos-med-ball", nom: "Abdos Med Ball", picto: "⚽",
+        juge: "Aller poser le ballon de chaque côté de la ligne du tapis (N1/2), faire un 8 complet (N3/4)",
+        niveaux: [
+          { label: "Commun", desc: "Abdos pieds au sol — 2 kg", driveId: "1r7eCGyFTNP5LPRaoIEnz4aDJAXUrETRZ" },
+          { label: "Rare", desc: "Abdos pieds au sol — 4 kg", driveId: "1XclpXKXMtTGTB9v65qErOAmA-xnElpJZ" },
+          { label: "Épique", desc: "Abdos pieds levés — 4 kg", driveId: "1e1QQ_3KRir0Ne6GyHz5dI6P1bNxg5v2P" },
+          { label: "Légendaire", desc: "Abdos pieds levés en faisant un 8 avec la MB entre les jambes", driveId: "1tB-m27_msOqyVCDRc1VmbT9e_-t35d-L" },
+        ]
+      },
+      {
+        id: "gainage", nom: "Gainage", picto: "🧱",
+        juge: "Dos droit, alignement pieds / bassin / épaules — coudes ou mains sous les épaules",
+        niveaux: [
+          { label: "Commun", desc: "Position gainage sur genoux", driveId: "1a39PJVfV5z2jfYyPcw__ohLizS1ORgyV" },
+          { label: "Rare", desc: "Gainage jambes tendues", driveId: "1d-48lbqXt2xhl2Pp547M4rjLzOEd-0L7" },
+          { label: "Épique", desc: "Gainage touche épaules", driveId: "10L9slYF05oHMC_kc2oUET808mdiNUHhr" },
+          { label: "Légendaire", desc: "Gainage dynamique +", driveId: "1kCxiD0-cH2Y8_4cSuI7uBnwHypTQMpKr" },
+        ]
+      },
+      {
+        id: "chaise", nom: "Chaise", picto: "🪑",
+        juge: "Jambes pliées à 90°, tenir la position, dos collé au mur",
+        niveaux: [
+          { label: "Commun", desc: "Position « Chaise » contre un mur", driveId: "191836NsUcAIZtPtgXgzDRfU61BiTk7B4" },
+          { label: "Rare", desc: "Position « Chaise » contre un mur — médecine ball 6 kg", driveId: "1WHTZH1AHisOwkK4yovbNHGDlC5uWjQba" },
+          { label: "Épique", desc: "Position « Chaise » contre un mur sur 1 pied", driveId: "1_LBaO6FsTOjZprP_3ZyPAAurdHEAON32" },
+          { label: "Légendaire", desc: "Position « Chaise » sans le mur", driveId: "1Y20HDVeUUFCQEiPRbAeA7Qeei8QbMNi2" },
+        ]
+      },
+    ]
+  },
+};
+
+// ─────────────────────────────────────────────
+// ÉTAT
+// ─────────────────────────────────────────────
+let currentFamille = 'explosivite';
+let currentExo = null;
+let historyStack = []; // 'exercices' | 'niveaux'
+
+// ─────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────
+function show(screen) {
+  document.getElementById('screen-exercices').style.display = screen === 'exercices' ? 'block' : 'none';
+  document.getElementById('screen-niveaux').style.display   = screen === 'niveaux'   ? 'block' : 'none';
+  document.getElementById('screen-video').style.display     = screen === 'video'     ? 'block' : 'none';
+  document.getElementById('btn-back').classList.toggle('visible', screen !== 'exercices');
+
+  // Arrêter la vidéo quand on quitte l'écran vidéo
+  if (screen !== 'video') {
+    document.getElementById('video-iframe').src = '';
+  }
+}
+
+function goBack() {
+  if (historyStack.length > 0) {
+    const prev = historyStack.pop();
+    show(prev);
+  }
+}
+
+// ─────────────────────────────────────────────
+// ONGLETS FAMILLE
+// ─────────────────────────────────────────────
+function setFamille(famille, btn) {
+  currentFamille = famille;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderExercices();
+  // Revenir à l'écran exercices si on était ailleurs
+  historyStack = [];
+  show('exercices');
+}
+
+// ─────────────────────────────────────────────
+// ÉCRAN 1 : EXERCICES
+// ─────────────────────────────────────────────
+function renderExercices() {
+  const famille = DATA[currentFamille];
+  const grid = document.getElementById('exo-grid');
+  grid.innerHTML = '';
+
+  famille.exercices.forEach(exo => {
+    const card = document.createElement('div');
+    card.className = 'exo-card';
+    card.dataset.famille = currentFamille;
+    card.innerHTML = `
+      <div class="exo-picto">${exo.picto}</div>
+      <div class="exo-name">${exo.nom}</div>
+      <div class="exo-badge">${famille.label}</div>
+    `;
+    card.onclick = () => openNiveaux(exo);
+    grid.appendChild(card);
+  });
+}
+
+// ─────────────────────────────────────────────
+// ÉCRAN 2 : NIVEAUX
+// ─────────────────────────────────────────────
+function openNiveaux(exo) {
+  currentExo = exo;
+  const famille = DATA[currentFamille];
+
+  document.getElementById('niveaux-title').textContent = exo.nom.toUpperCase();
+  document.getElementById('niveaux-famille').textContent = famille.label;
+
+  const niveauColors = [
+    { bg: '#1a2a1a', accent: '#4caf50', label: '🟢 Niveau 1' },
+    { bg: '#1a1a2a', accent: '#2196f3', label: '🔵 Niveau 2' },
+    { bg: '#2a1a1a', accent: '#ff9800', label: '🟠 Niveau 3' },
+    { bg: '#2a1a2a', accent: '#e91e63', label: '🔴 Niveau 4' },
+  ];
+
+  const grid = document.getElementById('niveaux-grid');
+  grid.innerHTML = '';
+
+  exo.niveaux.forEach((niveau, i) => {
+    const col = niveauColors[i];
+    const card = document.createElement('div');
+    card.className = 'niveau-card';
+    card.style.background = col.bg;
+    card.style.borderColor = col.accent + '60';
+    card.innerHTML = `
+      <div class="niveau-num" style="color:${col.accent}">${i + 1}</div>
+      <div class="niveau-label" style="color:${col.accent}">${niveau.label}</div>
+      <div class="niveau-desc">${niveau.desc}</div>
+      <div class="niveau-pill" style="background:${col.accent}25;color:${col.accent}">Voir la vidéo</div>
+    `;
+    card.onclick = () => openVideo(niveau, i + 1, col.accent);
+    grid.appendChild(card);
+  });
+
+  historyStack.push('exercices');
+  show('niveaux');
+}
+
+// ─────────────────────────────────────────────
+// ÉCRAN 3 : VIDÉO
+// ─────────────────────────────────────────────
+function openVideo(niveau, num, accentColor) {
+  const famille = DATA[currentFamille];
+
+  document.getElementById('video-title').textContent = `${currentExo.nom} — Niveau ${num}`;
+  document.getElementById('video-subtitle').textContent = `${famille.label} · ${niveau.label} · ${niveau.desc}`;
+  document.getElementById('video-title').style.color = accentColor;
+
+  // Accepte un ID brut ou une URL Google Drive complète
+  function extractDriveId(input) {
+    const match = input.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    return match ? match[1] : input;
+  }
+  const driveId  = extractDriveId(niveau.driveId);
+  const driveUrl = `https://drive.google.com/file/d/${driveId}/preview`;
+  const iframe   = document.getElementById('video-iframe');
+  iframe.src = driveUrl;
+
+  // ── BOUCLE AUTO ──
+  // Google Drive ne supporte pas l'attribut loop nativement.
+  // On surveille les messages postMessage du player Drive et on
+  // recharge l'src dès que la vidéo est terminée.
+  if (window._loopListener) {
+    window.removeEventListener('message', window._loopListener);
+  }
+  window._loopListener = function(e) {
+    try {
+      const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+      if (data && (data.state === 0 || data.event === 'ended')) {
+        iframe.src = driveUrl;
+      }
+    } catch(err) {}
+  };
+  window.addEventListener('message', window._loopListener);
+
+  // Critères juge
+  const tipsList = document.getElementById('video-tips-list');
+  const tipsBox  = document.getElementById('video-tips');
+  const jugeText = currentExo.juge || '';
+  if (jugeText) {
+    tipsList.innerHTML = `<li>${jugeText}</li>`;
+    tipsBox.style.display = 'block';
+    tipsBox.style.borderLeftColor = accentColor;
+  } else {
+    tipsBox.style.display = 'none';
+  }
+
+  historyStack.push('niveaux');
+  show('video');
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+renderExercices();
+</script>
+</body>
+</html>
